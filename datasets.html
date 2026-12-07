@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tukzie Learn — Datasets</title>
+  <link rel="stylesheet" href="learn.css" />
+  <style>
+    /* 16px minimum readable text and 375px phone safety */
+    body {
+      font-size: 16px;
+    }
+    .info-banner {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .datasets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .dataset-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      scroll-margin-top: 84px;
+    }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-top h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+    .mock-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    .desc-units-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      font-size: 1rem;
+    }
+    .desc-units-title {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      color: var(--text);
+    }
+    .desc-units-box p {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .unit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+      list-style: none;
+      padding: 0;
+    }
+    .unit-pills li {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .unit-pills code {
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      height: 250px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+      background: #ffffff;
+    }
+    .chart-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+    .sr-chart-summary {
+      margin: 0.45rem 0 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+    .meta-note {
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+    .download-btn {
+      margin-top: 0;
+      font-size: 1rem;
+      min-height: 44px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-page-title="Datasets">
+  <div id="shared-chrome"></div>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Tukzie Telemetry Datasets</h1>
+      <p>Inspect repeatable mock sensor runs from the UCT three-wheeled electric vehicle testbed and download CSV files for offline analysis.</p>
+    </section>
+
+    <section class="info-banner" aria-label="How to read these datasets">
+      <strong>How to read these datasets:</strong> All five datasets below are synthetic <strong>Mock data</strong> dated <strong>1 December 2026</strong> (120 rows each). Column names carry SI units (<code>V</code>, <code>A</code>, <code>m/s&sup2;</code>, <code>m</code>, <code>dBm</code>, <code>dB</code>, <code>%</code>), battery current is negative while discharging, and CSV files use decimal points (<code>.</code>) with <strong>UTC</strong> timestamps while charts display <strong>SAST (UTC+2)</strong>.
+    </section>
+
+    <section class="datasets-grid" id="datasetsGrid" aria-label="Mock telemetry datasets"></section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="learn.js"></script>
+  <script src="mock-data.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const grid = document.getElementById("datasetsGrid");
+      const datasets = window.TUKZIE_DATASETS || [];
+
+      if (!datasets.length) {
+        grid.innerHTML = `
+          <article class="card">
+            <h2>Dataset script not loaded</h2>
+            <p>Confirm <code>mock-data.js</code> is saved inside <code>website/static/learn/</code> and refresh this page.</p>
+          </article>
+        `;
+        return;
+      }
+
+      function downloadCsv(dataset) {
+        const header = dataset.columns.join(",");
+        const body = dataset.rows.map((row) =>
+          dataset.columns.map((col) => row[col]).join(",")
+        );
+        const csvText = [header, ...body].join("\r\n");
+        const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = dataset.filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      // Report min-to-max data ranges only without giving away worksheet answers
+      function buildSummaryText(ds) {
+        const parts = ds.chartKeys.map((key) => {
+          const colIdx = ds.columns.indexOf(key);
+          const unit = colIdx >= 0 ? ds.units[colIdx] : "";
+          const vals = ds.rows.map((r) => r[key]);
+          const minVal = Math.min(...vals);
+          const maxVal = Math.max(...vals);
+          return `${key} ranges from ${minVal} to ${maxVal}${unit ? " " + unit : ""}`;
+        });
+        return `Chart summary: ${parts.join("; ")}.`;
+      }
+
+      const palette = [
+        { border: "#174939", background: "rgba(23, 73, 57, 0.14)" },
+        { border: "#b45309", background: "rgba(180, 83, 9, 0.14)" }
+      ];
+
+      datasets.forEach((ds) => {
+        const card = document.createElement("article");
+        card.className = "card dataset-card";
+        card.id = `dataset-${ds.id}`;
+
+        const unitPillsHtml = ds.columns
+          .map((col, idx) => `<li><code>${col}</code> (${ds.units[idx]})</li>`)
+          .join("");
+
+        const summaryText = buildSummaryText(ds);
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <h2>${ds.title}</h2>
+              <span class="mock-badge">${ds.badge}</span>
+            </div>
+
+            <div class="desc-units-box" style="margin-top: 0.75rem;">
+              <div class="desc-units-title">Short description &amp; units</div>
+              <p>${ds.description}</p>
+              <ul class="unit-pills">${unitPillsHtml}</ul>
+            </div>
+          </div>
+
+          <div>
+            <div class="chart-wrap">
+              <canvas
+                id="chart-${ds.id}"
+                role="img"
+                aria-label="${ds.title} line chart. ${summaryText}"
+              ></canvas>
+            </div>
+            <p class="sr-chart-summary">${summaryText}</p>
+          </div>
+
+          <div class="card-footer">
+            <span class="meta-note">${ds.rows.length} rows &bull; Chart in SAST (UTC+2)</span>
+            <button type="button" class="btn download-btn" data-dataset-id="${ds.id}">
+              Download ${ds.filename}
+            </button>
+          </div>
+        `;
+
+        grid.appendChild(card);
+
+        const btn = card.querySelector(".download-btn");
+        btn.addEventListener("click", () => downloadCsv(ds));
+
+        const canvas = card.querySelector("canvas");
+        if (window.Chart && canvas) {
+          const labels = ds.rows.map((r) =>
+            window.formatSastTime ? window.formatSastTime(r.t) : r.t
+          );
+
+          // Share one y-axis whenever all plotted series carry the same unit
+          const chartUnits = ds.chartKeys.map((key) => {
+            const idx = ds.columns.indexOf(key);
+            return idx >= 0 ? ds.units[idx] : "";
+          });
+          const useSingleAxis = new Set(chartUnits).size === 1;
+
+          const series = ds.chartKeys.map((key, idx) => {
+            const unit = chartUnits[idx];
+            const colors = palette[idx % palette.length];
+            return {
+              rawKey: key,
+              label: `${key} (${unit})`,
+              data: ds.rows.map((r) => r[key]),
+              borderColor: colors.border,
+              backgroundColor: colors.background,
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.25,
+              yAxisID: useSingleAxis ? "y" : (idx === 0 ? "y" : "y1")
+            };
+          });
+
+          const leftIsBinary = series[0].rawKey === "link_up";
+          const sharedUnit = chartUnits[0];
+          const sharedAxisTitle = sharedUnit === "m/s²"
+            ? "Acceleration (m/s²)"
+            : `${ds.title} (${sharedUnit})`;
+
+          const scales = {
+            x: {
+              ticks: {
+                maxTicksLimit: 6,
+                font: { size: 12 }
+              },
+              title: {
+                display: true,
+                text: "Time (SAST, UTC+2)",
+                font: { size: 13 }
+              }
+            },
+            y: {
+              type: "linear",
+              position: "left",
+              ...(leftIsBinary ? { min: 0, max: 1 } : {}),
+              title: {
+                display: true,
+                text: useSingleAxis ? sharedAxisTitle : series[0].label,
+                color: palette[0].border,
+                font: { size: 12, weight: "bold" }
+              },
+              ticks: {
+                ...(leftIsBinary ? { stepSize: 1 } : {}),
+                font: { size: 12 },
+                callback: (val) => Number(val)
+              }
+            }
+          };
+
+          if (series.length > 1 && !useSingleAxis) {
+            scales.y1 = {
+              type: "linear",
+              position: "right",
+              grid: { drawOnChartArea: false },
+              title: {
+                display: true,
+                text: series[1].label,
+                color: palette[1].border,
+                font: { size: 12, weight: "bold" }
+              },
+              ticks: {
+                font: { size: 12 },
+                callback: (val) => Number(val)
+              }
+            };
+          }
+
+          new Chart(canvas.getContext("2d"), {
+            type: "line",
+            data: { labels, datasets: series },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: "index", intersect: false },
+              plugins: {
+                legend: {
+                  labels: { font: { size: 13 } }
+                }
+              },
+              scales
+            }
+          });
+        }
+      });
+
+      if (window.location.hash) {
+        const targetCard = document.querySelector(window.location.hash);
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

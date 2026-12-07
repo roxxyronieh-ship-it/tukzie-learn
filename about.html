@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tukzie Learn — About the 2026 Projects</title>
+  <link rel="stylesheet" href="learn.css" />
+  <style>
+    body {
+      font-size: 16px;
+      color: #1b2a23;
+    }
+    .beginner-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+      font-size: 1rem;
+      color: #1b2a23;
+      line-height: 1.55;
+    }
+    .beginner-box p {
+      margin: 0;
+    }
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .lab-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .lab-title {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+    .lab-sentence {
+      margin: 0.5rem 0 0;
+      font-size: 1rem;
+      color: #1b2a23;
+      line-height: 1.55;
+    }
+    .result-box {
+      margin-top: 0.7rem;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      font-size: 1rem;
+      color: #1b2a23;
+      line-height: 1.55;
+    }
+    .status-list {
+      margin: 0;
+      padding-left: 1.15rem;
+    }
+    .status-list li {
+      margin-bottom: 0.5rem;
+    }
+    .status-list li:last-child {
+      margin-bottom: 0;
+    }
+    .scope-card {
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body data-page-title="About the 2026 Projects">
+  <div id="shared-chrome"></div>
+
+  <main class="container">
+    <section class="hero">
+      <h1>About the 2026 Projects</h1>
+      <p>What already exists on the connected UCT Tukzie and how Tukzie Learn builds on it.</p>
+    </section>
+
+    <section class="beginner-box" aria-label="Beginner summary">
+      <p><strong>Summary:</strong> Tukzie Learn is built on three 2026 final-year projects. Each was built and tested separately. Together they form the TUKZIE Connected Vehicle and Engineering Education Platform, and Tukzie Learn is its student-facing website. Here is what each project did and how well it was tested.</p>
+    </section>
+
+    <section class="labs-grid" id="projectsGrid" aria-label="Three 2026 final-year projects"></section>
+
+    <section class="card scope-card" aria-label="Portal scope">
+      <h2 class="lab-title">Portal scope: Tukzie Learn</h2>
+      <p class="lab-sentence">Tukzie Learn is the third, read-only view, for Year 1 and 2 students. You can view delayed status, download data and open labs. You cannot control the vehicle or see its exact position.</p>
+      <div class="result-box">
+        <strong>Demonstrated vs. planned:</strong> The project statuses and test figures above reflect what was demonstrated in 2026, including limits and criteria that fell short. Real datasets and a live chart are coming soon. Labs and notebooks run on your own laptop. The portal currently uses mock data.
+      </div>
+    </section>
+  </main>
+
+  <script src="learn.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const projects = [
+        {
+          id: "project-bango",
+          title: "1. Melokuhle Bango: gateway, cloud and web dashboard",
+          summary: "Connected the Tukzie to the internet using a gateway that reads vehicle CAN data, sends it to a cloud database, shows it on a staff dashboard, and picks the best mobile network.",
+          statuses: [
+            "<strong>Demonstrated with a test stream:</strong> All 6,111 numbered test messages reached the database after a 27-minute outage. The messages came from a test program, not real sensors.",
+            "<strong>Demonstrated, with a failed criterion:</strong> Network handover took about 0.2 s, but on the road it switched too often: 28.3 changes per 100 checks, against a limit of 10."
+          ],
+          portalConnection: "Tukzie Learn reuses his website code for a separate, read-only student view."
+        },
+        {
+          id: "project-okuthe",
+          title: "2. Samson Okuthe: sensors, driver display and VirtualTukzie",
+          summary: "Made the Tukzie measure itself—tracking vibration, battery, position, and cameras that spot hazards—alongside an offline driver display and a 3-D model of the real vehicle.",
+          statuses: [
+            "<strong>Demonstrated on bench and vehicle:</strong> 200 Hz motion sensing on the bench and the vehicle (200.0–200.5 Hz, no drops on the bench).",
+            "<strong>Partly tested:</strong> The driver display. Live-only mode works, but its warning text is too small.",
+            "<strong>Available in repository:</strong> VirtualTukzie 3-D model."
+          ],
+          portalConnection: "Tukzie Learn links to VirtualTukzie (viewer coming soon)."
+        },
+        {
+          id: "project-dhebideen",
+          title: "3. Sharaav Dhebideen: LoRa and vehicle-to-vehicle radio",
+          summary: "Let Tukzies talk to each other directly by radio, with no internet, using two radio nodes (\"Alice\" and \"Bob\") and GPS accurate to about 2.66 m outdoors.",
+          statuses: [
+            "<strong>Demonstrated, below target:</strong> 97.8% of messages delivered at 50 cm, but only 33–67% in the field against a 95% target. Packets were still received at 324 m."
+          ],
+          portalConnection: "Shows why wireless range and packet loss matter in real campus tests."
+        }
+      ];
+
+      const grid = document.getElementById("projectsGrid");
+
+      projects.forEach((proj) => {
+        const card = document.createElement("article");
+        card.className = "card lab-card";
+        card.id = proj.id;
+
+        const statusItems = proj.statuses
+          .map((item) => `<li>${item}</li>`)
+          .join("");
+
+        card.innerHTML = `
+          <div>
+            <h2 class="lab-title">${proj.title}</h2>
+            <p class="lab-sentence">${proj.summary}</p>
+            <div class="result-box">
+              <ul class="status-list">
+                ${statusItems}
+              </ul>
+            </div>
+          </div>
+          <p class="lab-sentence" style="margin-top:0;"><strong>How Tukzie Learn uses it:</strong> ${proj.portalConnection}</p>
+        `;
+
+        grid.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tukzie Learn — Digital Twins</title>
+  <link rel="stylesheet" href="learn.css" />
+  <style>
+    /* Reused from labs.html: 16px minimum readable text and 375px phone safety */
+    body {
+      font-size: 16px;
+    }
+    .beginner-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .beginner-box p {
+      margin: 0 0 0.6rem;
+    }
+    .beginner-box p:last-child {
+      margin-bottom: 0;
+    }
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .lab-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .lab-title {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+    .lab-sentence {
+      margin: 0.55rem 0 0;
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .lab-levels {
+      margin: 0.65rem 0 0;
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .lab-meta-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 1rem;
+    }
+    .dataset-line {
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .dataset-link {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .dataset-link:hover,
+    .dataset-link:focus-visible {
+      opacity: 0.85;
+    }
+    .laptop-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .lab-footer {
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .lab-btn {
+      margin-top: 0;
+      font-size: 1rem;
+      min-height: 44px;
+    }
+    .lab-btn-disabled,
+    .lab-btn-disabled:disabled {
+      margin-top: 0;
+      min-height: 44px;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #7f998c;
+      background: #c8d6cf;
+      color: #1b2a23;
+      -webkit-text-fill-color: #1b2a23;
+      opacity: 1;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body data-page-title="Digital Twins">
+  <div id="shared-chrome"></div>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Digital Twins</h1>
+      <p>Written mathematical models of Tukzie subsystems packaged as Jupyter notebooks (a document that runs Python code) to run offline on your laptop.</p>
+    </section>
+
+    <section class="beginner-box" aria-label="Beginner summary">
+      <p><strong>What a digital twin is here:</strong> It is a written maths model of part of the Tukzie. A learner feeds it measured data, tunes it, checks its predictions against different data, and sees how big the error is. It is not a 3-D picture, and it never controls the vehicle. Open a notebook and run it on your laptop.</p>
+      <p><strong>Data note:</strong> The digital twin notebooks use real recorded data (19 and 27 October), while the Datasets page shows mock numbers until the real datasets are published.</p>
+    </section>
+
+    <section class="labs-grid" id="twinsGrid" aria-label="Digital twin notebooks"></section>
+  </main>
+
+  <script src="learn.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Data-driven list of the two handbook digital twins (Battery and Vibration).
+      // Set notebookUrl once E4 provides a notebook file or link.
+      window.TUKZIE_TWINS = [
+        {
+          id: "battery",
+          title: "Notebook 1: Battery Digital Twin",
+          summary: "Test an electrical maths model of the 72 V battery pack by feeding measured current into the model and checking predicted pack voltage against a second drive run.",
+          levels: "What you practise by level: Year 1 works out energy, Year 2 fits a resistance model, and Years 3 and 4 add an RC model.",
+          datasetNumber: 2,
+          datasetId: "battery",
+          datasetName: "Battery",
+          datasetExtra: "",
+          laptopNote: "Runs on your laptop, no vehicle needed.",
+          notebookUrl: null
+        },
+        {
+          id: "vibration",
+          title: "Notebook 2: Vibration Digital Twin",
+          summary: "Model the vehicle body as a mass on a spring and damper. Measure its natural frequency and damping from bump tests, then check the result against the road vibration data.",
+          levels: "What you practise: measuring the natural frequency and damping from a bump test, comparing it with the road data, and (Years 3 and 4) trying a two-mass model and comparing front with rear.",
+          datasetNumber: 1,
+          datasetId: "vibration",
+          datasetName: "Vibration",
+          datasetExtra: ", plus new bump-test recordings.",
+          laptopNote: "Runs on your laptop, no vehicle needed.",
+          notebookUrl: null
+        }
+      ];
+
+      const grid = document.getElementById("twinsGrid");
+
+      window.TUKZIE_TWINS.forEach((twin) => {
+        const card = document.createElement("article");
+        card.className = "card lab-card";
+        card.id = `twin-${twin.id}`;
+
+        const actionHtml = twin.notebookUrl
+          ? `<a href="${twin.notebookUrl}" class="btn lab-btn">Open Notebook</a>`
+          : `<button type="button" class="lab-btn-disabled" disabled aria-disabled="true">Notebook coming soon</button>`;
+
+        card.innerHTML = `
+          <div>
+            <h2 class="lab-title">${twin.title}</h2>
+            <p class="lab-sentence">${twin.summary}</p>
+            <p class="lab-levels">${twin.levels}</p>
+          </div>
+
+          <div class="lab-meta-box">
+            <span class="dataset-line">
+              <a class="dataset-link" href="datasets.html#dataset-${twin.datasetId}">Uses Dataset ${twin.datasetNumber}: ${twin.datasetName}</a>${twin.datasetExtra}
+            </span>
+            <span class="laptop-note">${twin.laptopNote}</span>
+          </div>
+
+          <div class="lab-footer">
+            ${actionHtml}
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>

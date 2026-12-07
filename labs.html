@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tukzie Learn — Labs</title>
+  <link rel="stylesheet" href="learn.css" />
+  <style>
+    /* 16px minimum readable text and 375px phone safety */
+    body {
+      font-size: 16px;
+    }
+    .beginner-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1.25rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .labs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .lab-card {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .lab-title {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+    .lab-topic {
+      margin: 0.35rem 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .lab-sentence {
+      margin: 0.55rem 0 0;
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .lab-meta-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 1rem;
+    }
+    .dataset-link {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      display: inline-block;
+    }
+    .dataset-link:hover,
+    .dataset-link:focus-visible {
+      opacity: 0.85;
+    }
+    .laptop-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .lab-footer {
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .lab-btn {
+      margin-top: 0;
+      font-size: 1rem;
+      min-height: 44px;
+    }
+    .lab-btn-disabled,
+    .lab-btn-disabled:disabled {
+      margin-top: 0;
+      min-height: 44px;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #7f998c;
+      background: #c8d6cf;
+      color: #1b2a23;
+      -webkit-text-fill-color: #1b2a23;
+      opacity: 1;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body data-page-title="Labs">
+  <div id="shared-chrome"></div>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Student Engineering Labs</h1>
+      <p>Guided telemetry activities using read-only mock data from the UCT three-wheeled electric vehicle testbed.</p>
+    </section>
+
+    <section class="beginner-box" aria-label="Beginner summary">
+      <strong>Beginner summary:</strong> Each lab below pairs a real engineering question with one of the five telemetry datasets. You only need a laptop and the downloadable CSV files—no physical vehicle access or driving controls are required.
+    </section>
+
+    <section class="labs-grid" id="labsGrid" aria-label="Student engineering labs"></section>
+  </main>
+
+  <script src="learn.js"></script>
+  <script src="mock-data.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Single data-driven list of labs in exact handbook order (L1–L5).
+      // Set worksheetUrl to a valid path/URL once a lab owner publishes their worksheet.
+      window.TUKZIE_LABS = [
+        {
+          code: "L1",
+          questionTitle: "L1: Is the Tukzie shaking?",
+          topic: "Topic: Chassis vibration & motor motion",
+          summary: "Inspect the vehicle's three motion axes, compare shaking at rest versus driving, and measure the motor's vibration in m/s².",
+          datasetNumber: 1,
+          datasetId: "vibration",
+          datasetName: "Vibration",
+          laptopNote: "Laptop only, no vehicle needed",
+          worksheetUrl: null
+        },
+        {
+          code: "L2",
+          questionTitle: "L2: Where does the energy go?",
+          topic: "Topic: 72 V battery pack power & state of charge",
+          summary: "Track pack voltage, negative discharge current, and state of charge to calculate electrical power draw and the energy used in watt-hours.",
+          datasetNumber: 2,
+          datasetId: "battery",
+          datasetName: "Battery",
+          laptopNote: "Laptop only, no vehicle needed",
+          worksheetUrl: null
+        },
+        {
+          code: "L3",
+          questionTitle: "L3: How far is that?",
+          topic: "Topic: Distance measurement",
+          summary: "Compare what the range sensor measured with the true distance, work out the error, and find the sensor's maximum range.",
+          datasetNumber: 3,
+          datasetId: "distance",
+          datasetName: "Distance",
+          laptopNote: "Laptop only, no vehicle needed",
+          worksheetUrl: null
+        },
+        {
+          code: "L4",
+          questionTitle: "L4: Did the message arrive?",
+          topic: "Topic: Wireless link quality & packet delivery",
+          summary: "Compare received signal strength (RSSI) and signal-to-noise ratio (SNR) against packet delivery percentage during fades.",
+          datasetNumber: 4,
+          datasetId: "radio_link",
+          datasetName: "Radio link",
+          laptopNote: "Laptop only, no vehicle needed",
+          worksheetUrl: null
+        },
+        {
+          code: "L5",
+          questionTitle: "L5: What happens when the internet drops?",
+          topic: "Topic: Store-and-forward telemetry buffering",
+          summary: "Observe how new telemetry records queue locally while the link is down, flush once connectivity returns, and follow the message numbers to see delays and duplicates.",
+          datasetNumber: 5,
+          datasetId: "network_outage",
+          datasetName: "Network outage",
+          laptopNote: "Laptop only, no vehicle needed",
+          worksheetUrl: null
+        }
+      ];
+
+      const grid = document.getElementById("labsGrid");
+
+      window.TUKZIE_LABS.forEach((lab) => {
+        const card = document.createElement("article");
+        card.className = "card lab-card";
+
+        const actionHtml = lab.worksheetUrl
+          ? `<a href="${lab.worksheetUrl}" class="btn lab-btn">Open Lab</a>`
+          : `<button type="button" class="lab-btn-disabled" disabled aria-disabled="true">Worksheet coming soon</button>`;
+
+        card.innerHTML = `
+          <div>
+            <h2 class="lab-title">${lab.questionTitle}</h2>
+            <p class="lab-topic">${lab.topic}</p>
+            <p class="lab-sentence">${lab.summary}</p>
+          </div>
+
+          <div class="lab-meta-box">
+            <a class="dataset-link" href="datasets.html#dataset-${lab.datasetId}">
+              Uses Dataset ${lab.datasetNumber}: ${lab.datasetName}
+            </a>
+            <span class="laptop-note">${lab.laptopNote}</span>
+          </div>
+
+          <div class="lab-footer">
+            ${actionHtml}
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>

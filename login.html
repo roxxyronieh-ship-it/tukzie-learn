@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tukzie Learn — Log In</title>
+  <link rel="stylesheet" href="learn.css" />
+  <style>
+    .link-row {
+      display: flex;
+      justify-content: flex-end;
+      margin: -0.45rem 0 0.9rem;
+    }
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary-accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0.2rem 0;
+    }
+    .auth-step-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+    .auth-badge {
+      display: inline-block;
+      background: var(--status-live);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+    .notice-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      border-left: 3px solid var(--primary);
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 0.9rem;
+    }
+    .error-msg {
+      color: #b42318;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 0.65rem;
+    }
+    .success-msg {
+      color: var(--status-live);
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 0.65rem;
+    }
+  </style>
+</head>
+<body data-auth-page="true">
+  <main class="login-page-bg">
+    <section class="login-card">
+      <div class="login-vehicle-banner">
+        <img
+          id="loginVehicleImg"
+          src="tukzie-login.jpg"
+          alt="Tukzie electric three-wheeler prototype"
+          onerror="if(!this.dataset.triedPng){this.dataset.triedPng='1';this.src='tukzie-login.png';}else{this.style.display='none';document.getElementById('loginFallbackSvg').style.display='block';}"
+        />
+        <svg id="loginFallbackSvg" style="display:none; width:100%; max-height:130px;" viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+          <rect width="420" height="150" rx="8" fill="#e8efec"/>
+          <g fill="none" stroke="#12352a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M95 110 L95 45 Q95 25 125 25 L195 25 L210 68 L315 68 L315 110 Z"/>
+            <rect x="210" y="42" width="105" height="26" rx="4"/>
+            <circle cx="128" cy="116" r="18" fill="#ffffff"/>
+            <circle cx="285" cy="116" r="18" fill="#ffffff"/>
+          </g>
+          <text x="210" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#4e6159">Tukzie Electric Testbed</text>
+        </svg>
+      </div>
+
+      <p style="font-size:0.78rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--primary-accent); margin-bottom:0.2rem;">
+        UCT Electric Mobility Testbed
+      </p>
+      <h1 style="font-size:2.1rem; font-weight:900; color:var(--primary); margin-bottom:0.35rem;">Tukzie Learn</h1>
+
+      <!-- VIEW 1: TUKZIE LEARN LOG IN -->
+      <div id="loginView">
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.65rem;">
+          Log in with your <strong>Tukzie Learn</strong> account to access the read-only learning portal.
+        </p>
+    
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsername">Username</label>
+            <input id="loginUsername" name="username" type="text" placeholder="e.g. learner01" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" name="password" type="password" minlength="8" placeholder="At least 8 characters" required />
+          </div>
+          <div class="link-row">
+            <button type="button" id="openForgotBtn" class="text-link-btn">Forgot Password?</button>
+          </div>
+          <button class="btn" type="submit" style="width:100%;">Log In</button>
+          <button class="btn btn-outline" type="button" id="openRegisterBtn" style="width:100%; margin-top:0.55rem;">Create Student Account</button>
+        </form>
+      </div>
+
+      <!-- VIEW 2: FORGOT PASSWORD (IDENTITY VERIFICATION FIRST) -->
+      <div id="forgotView" style="display:none;">
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.85rem;">
+          <strong>Password Recovery:</strong> Verify your Tukzie Learn username and registered recovery email before setting a new password.
+        </p>
+
+        <div id="authStep1" class="auth-step-box">
+          <div class="form-group">
+            <label for="recUsername">1. Tukzie Learn Username</label>
+            <input id="recUsername" type="text" placeholder="e.g. "Learner001" />
+          </div>
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <label for="recAuthProof">2. Registered Recovery Email</label>
+            <input id="recAuthProof" type="email" placeholder="name@example.com" />
+          </div>
+          <button type="button" id="verifyAuthBtn" class="btn" style="width:100%; margin-top:0.4rem;">Verify Account</button>
+        </div>
+
+        <div id="authStep2" class="auth-step-box" style="display:none;">
+          <span class="auth-badge">Identity Verified</span>
+          <p id="verifiedUserText" style="font-size:0.85rem; margin-bottom:0.65rem;"></p>
+          <div class="form-group" style="margin-bottom:0.5rem;">
+            <label for="newPasswordInput">New Tukzie Learn Password (min. 8 characters)</label>
+            <input id="newPasswordInput" type="password" minlength="8" placeholder="At least 8 characters" />
+          </div>
+          <button type="button" id="saveNewPassBtn" class="btn" style="width:100%; margin-top:0.4rem;">Save New Password &amp; Log In</button>
+        </div>
+
+        <button type="button" class="btn btn-outline backToLoginBtn" style="width:100%; margin-top:0.25rem;">&larr; Back to Log In</button>
+      </div>
+
+      <!-- VIEW 3: CREATE STUDENT ACCOUNT -->
+      <div id="registerView" style="display:none;">
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.65rem;">
+          Create a read-only <strong>Tukzie Learn</strong> student account (Week 2 local preview).
+        </p>
+        <p class="notice-note">
+          <strong>Controlled Access Note:</strong> Per the project handbook, production registration will be restricted to approved class lists managed with D2 and the project supervisor.
+        </p>
+
+        <form id="registerForm">
+          <div class="form-group">
+            <label for="regUsername">Choose Username</label>
+            <input id="regUsername" type="text" placeholder="e.g. learner01" required />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Recovery Email</label>
+            <input id="regEmail" type="email" placeholder="learner@myuct.ac.za" required />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Create Tukzie Learn Password (min. 8 characters)</label>
+            <input id="regPassword" type="password" minlength="8" placeholder="At least 8 characters" required />
+          </div>
+          <button class="btn" type="submit" style="width:100%;">Register &amp; Enter Portal</button>
+          <button type="button" class="btn btn-outline backToLoginBtn" style="width:100%; margin-top:0.55rem;">&larr; Back to Log In</button>
+        </form>
+      </div>
+
+      <p id="statusMessage"></p>
+    </section>
+  </main>
+
+  <script src="learn.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (getStudentSession()) {
+        window.location.replace("index.html");
+        return;
+      }
+
+      const loginView = document.getElementById("loginView");
+      const forgotView = document.getElementById("forgotView");
+      const registerView = document.getElementById("registerView");
+      const statusMsg = document.getElementById("statusMessage");
+      let authorizedUser = null;
+
+      function showView(view) {
+        loginView.style.display = view === "login" ? "block" : "none";
+        forgotView.style.display = view === "forgot" ? "block" : "none";
+        registerView.style.display = view === "register" ? "block" : "none";
+        statusMsg.textContent = "";
+        statusMsg.className = "";
+      }
+
+      function setFeedback(text, isError = false) {
+        statusMsg.textContent = text;
+        statusMsg.className = isError ? "error-msg" : "success-msg";
+      }
+
+      document.getElementById("openForgotBtn").addEventListener("click", () => {
+        authorizedUser = null;
+        document.getElementById("authStep1").style.display = "block";
+        document.getElementById("authStep2").style.display = "none";
+        showView("forgot");
+      });
+
+      document.getElementById("openRegisterBtn").addEventListener("click", () => showView("register"));
+
+      document.querySelectorAll(".backToLoginBtn").forEach(btn => {
+        btn.addEventListener("click", () => showView("login"));
+      });
+
+      // Log In Submit
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rawUser = document.getElementById("loginUsername").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        if (password.length < 8) {
+          setFeedback("Password must be at least 8 characters long.", true);
+          return;
+        }
+
+        const key = rawUser.toLowerCase();
+        const accounts = getStudentAccounts();
+
+        if (!accounts[key]) {
+          setFeedback("Account not found in this browser. Click 'Create Student Account' first.", true);
+          return;
+        }
+
+        if (accounts[key].verifier !== hashToken(`${key}:${password}`)) {
+          setFeedback("Incorrect password. Try again or click 'Forgot Password?' to reset.", true);
+          return;
+        }
+
+        setStudentSession(rawUser);
+        setFeedback("Signed in. Opening Tukzie Learn...");
+        window.location.href = "index.html";
+      });
+
+      // Forgot Password Step 1: Verify Username + Registered Email
+      document.getElementById("verifyAuthBtn").addEventListener("click", () => {
+        const rawUser = document.getElementById("recUsername").value.trim();
+        const emailProof = document.getElementById("recAuthProof").value.trim().toLowerCase();
+
+        if (!rawUser || !emailProof) {
+          setFeedback("Enter both your Tukzie Learn username and registered recovery email.", true);
+          return;
+        }
+
+        const key = rawUser.toLowerCase();
+        const accounts = getStudentAccounts();
+
+        if (!accounts[key]) {
+          setFeedback("No account found for that username.", true);
+          return;
+        }
+
+        if (accounts[key].email === emailProof) {
+          authorizedUser = rawUser;
+          document.getElementById("authStep1").style.display = "none";
+          document.getElementById("authStep2").style.display = "block";
+          document.getElementById("verifiedUserText").textContent = `Account '${rawUser}' verified. Set a new password (minimum 8 characters).`;
+          setFeedback("");
+        } else {
+          setFeedback("Verification failed. Enter the exact recovery email used when registering.", true);
+        }
+      });
+
+      // Forgot Password Step 2: Save New Password & Log In
+      document.getElementById("saveNewPassBtn").addEventListener("click", () => {
+        const newPass = document.getElementById("newPasswordInput").value;
+        if (!authorizedUser || newPass.length < 8) {
+          setFeedback("New password must be at least 8 characters long.", true);
+          return;
+        }
+        const accounts = getStudentAccounts();
+        const key = authorizedUser.toLowerCase();
+        saveStudentAccount(authorizedUser, newPass, accounts[key]?.email);
+        setStudentSession(authorizedUser);
+        setFeedback("Password updated. Entering Home...");
+        window.location.href = "index.html";
+      });
+
+      // Register Submit
+      document.getElementById("registerForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rawUser = document.getElementById("regUsername").value.trim();
+        const email = document.getElementById("regEmail").value.trim();
+        const password = document.getElementById("regPassword").value;
+
+        if (!rawUser || !email) return;
+        if (password.length < 8) {
+          setFeedback("Password must be at least 8 characters long.", true);
+          return;
+        }
+
+        saveStudentAccount(rawUser, password, email);
+        setStudentSession(rawUser);
+        setFeedback("Account created. Opening Home...");
+        window.location.href = "index.html";
+      });
+    });
+  </script>
+</body>
+</html>
