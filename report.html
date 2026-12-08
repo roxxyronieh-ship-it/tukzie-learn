@@ -103,12 +103,20 @@
     .confirmation h2 { margin: 0 0 0.5rem; color: #12352a; }
     .confirmation p  { margin: 0 0 0.5rem; }
     .ref-number { font-weight: 700; font-size: 1.1rem; color: #12352a; }
+    .back-link{
+      display: inline-block;
+      margin-bottom: 1rem;
+      color: var(--primary, #12352a);
+      font-weight: 700;
+      text-decoration: underline;
+      font-size: 1rem;
+    }
+      
   </style>
 </head>
-<body data-page-title="Report Issue">
-  <div id="shared-chrome"></div>
-
-  <main class="container">
+<body>
+  <main class = "container">
+    <a href="safety.html" class="back -link>&#85992; Back to Safety &amp; Ethics</a>
     <section class="page-header" aria-label="Report Issue">
       <h1>Report Issue</h1>
     </section>
@@ -119,3 +127,55 @@
       <p>Thank you. Your reference number is:</p>
       <p class="ref-number" id="refNumber"></p>
       <p>Keep this number for your records. If you reported a safety issue, the safety officer has been notified.</p>
+      <p><a href="safety.html" style="color:#12352a; font-weight:700;">&#8592; Back to Safety &amp; Ethics</a></p>
+    </section>
+
+    <section class="form-card" id="reportForm" aria-label="Report Issue form">
+      <label for="pageName">Which page has the issue?</label>
+      <input type="text" id="pageName" name="pageName" placeholder="e.g. Live Status" required />
+
+      <label for="category">Category</label>
+      <select id="category" name="category" required>
+        <option value="" disabled selected>Select a category</option>
+        <option value="safety">A button looks like it controls the vehicle — SAFETY</option>
+        <option value="broken">Button or link does not work</option>
+        <option value="data">Data looks wrong</option>
+        <option value="accessibility">Accessibility problem</option>
+        <option value="other">Other</option>
+      </select>
+
+      <label for="description">Description</label>
+      <textarea id="description" name="description" placeholder="Describe the issue. Include what you clicked and what happened." required></textarea>
+
+      <label for="contactEmail">Contact email (optional)</label>
+      <input type="email" id="contactEmail" name="contactEmail" placeholder="your@email.com" />
+      <p class="optional-note">Only provide this if you want a follow-up. It is not required.</p>
+
+      <div class="safety-warning">
+        &#9888;&#65039; If the vehicle moves or something unsafe happens, stop and phone the supervisor. Do not use this form.
+      </div>
+
+      <button class="btn-submit" type="button" onclick="submitReport()">Submit Report</button>
+    </section>
+
+  </main>
+
+  <script>
+    function submitReport() {
+      const page = document.getElementById('pageName').value.trim();
+      const category = document.getElementById('category').value;
+      const description = document.getElementById('description').value.trim();
+
+      if (!page || !category || !description) {
+        alert('Please fill in the page name, category and description.');
+        return;
+      }
+
+      const ref = 'TL-' + Date.now().toString().slice(-6);
+      document.getElementById('refNumber').textContent = ref;
+      document.getElementById('reportForm').style.display = 'none';
+      document.getElementById('confirmation').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
