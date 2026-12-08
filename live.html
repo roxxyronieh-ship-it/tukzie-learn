@@ -6,14 +6,18 @@
   <title>Tukzie Learn — Live Status</title>
   <link rel="stylesheet" href="learn.css" />
   <style>
+    body {
+      font-size: 16px;
+    }
     .beginner-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-left: 4px solid var(--primary);
       border-radius: 10px;
-      padding: 0.9rem 1.1rem;
+      padding: 0.95rem 1.1rem;
       margin-bottom: 1.25rem;
-      font-size: 0.93rem;
+      font-size: 1rem;
+      line-height: 1.5;
       color: var(--text);
     }
     .live-toolbar {
@@ -25,45 +29,65 @@
       margin-bottom: 1.25rem;
     }
     .demo-note {
-      font-size: 0.82rem;
+      font-size: 0.95rem;
       color: var(--text-muted);
       margin-top: 0.35rem;
+      line-height: 1.4;
+    }
+    .toolbar-btn {
+      margin-top: 0;
+      min-height: 44px;
+      font-size: 1rem;
     }
     .kv-list {
       list-style: none;
       margin-top: 0.65rem;
+      padding-left: 0;
     }
     .kv-list li {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: baseline;
-      gap: 0.2rem 0.75rem;
-      padding: 0.52rem 0;
+      gap: 0.25rem 0.75rem;
+      padding: 0.55rem 0;
       border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
+      font-size: 1rem;
+      line-height: 1.45;
     }
-    .kv-list li:last-child { border-bottom: none; }
-    .kv-label { color: var(--text); }
+    .kv-list li:last-child {
+      border-bottom: none;
+    }
+    .kv-label {
+      color: var(--text);
+    }
     .kv-val {
       font-weight: 700;
       color: var(--primary);
       overflow-wrap: anywhere;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 0.75rem;
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .table-wrap th,
+    .table-wrap td {
+      padding: 0.65rem 0.75rem;
+      vertical-align: middle;
+      line-height: 1.35;
+      font-size: 0.95rem;
     }
     @media (max-width: 480px) {
       .kv-list li {
         flex-direction: column;
         gap: 0.15rem;
       }
-    }
-    .twin-cta-card {
-      margin-top: 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      border-left: 5px solid var(--primary);
     }
   </style>
 </head>
@@ -73,39 +97,39 @@
   <main class="container">
     <section class="hero">
       <h1>Live Vehicle Telemetry</h1>
-      <p>Read-only subsystem snapshot from the UCT three-wheeled electric vehicle testbed. Vehicle actuation and GPS coordinates are excluded.</p>
+      <p>Delayed, read-only subsystem snapshot from the UCT three-wheeled electric vehicle testbed. Vehicle controls and exact GPS coordinates are excluded.</p>
     </section>
 
     <section class="beginner-box" aria-label="Beginner summary">
-      <strong>Beginner summary:</strong> This page shows a delayed, read-only snapshot of the vehicle's battery, links, and state. It uses mock data and has no GPS or controls.
+      <strong>Beginner summary:</strong> This page shows a delayed, read-only snapshot of the vehicle's battery, communication links, and state. It currently displays sample numbers and has no GPS or remote controls.
     </section>
 
     <div class="live-toolbar">
       <div>
         <span class="schema-tag" id="apiEndpointTag">/api/v1/telemetry/live</span>
-        <p class="demo-note"> control below only changes this page's fake sample numbers (removed when the real API arrives in Week 3).</p>
+        <p class="demo-note" id="feedModeNote">Sample control below updates this page's mock readings until D3's read-only API is connected.</p>
       </div>
-      <button type="button" id="refreshPacketBtn" class="btn btn-outline" style="margin-top:0;"> only: change the sample numbers</button>
+      <button type="button" id="refreshPacketBtn" class="btn btn-outline toolbar-btn">Preview: change sample numbers</button>
     </div>
 
     <section class="grid grid-2" style="margin-bottom:1.25rem;">
-      <!-- WIREFRAME BLOCK 1: Battery (%) -->
+      <!-- BLOCK 1: Battery (%) -->
       <article class="card">
         <h2>Battery (%) &amp; 72 V Pack</h2>
-        <p>Charge level, nominal 72 V pack voltage, current draw, and temperature.</p>
+        <p>Charge level, nominal 72 V pack voltage, current draw, and pack temperature.</p>
         <ul class="kv-list" id="batteryList"></ul>
         <span class="schema-tag">bSOC &bull; bVoltage &bull; bCurrent &bull; bTemp &bull; bFault</span>
       </article>
 
-      <!-- WIREFRAME BLOCK 2: Comm Links -->
+      <!-- BLOCK 2: Comm Links & Last Update -->
       <article class="card">
-        <h2>Comm Links</h2>
-        <p>Data feed status, read-only student boundary, and sensor link health.</p>
+        <h2>Comm Links &amp; Feed Status</h2>
+        <p>Delayed feed status, last update time, read-only boundary, and link health.</p>
         <ul class="kv-list" id="commList"></ul>
         <span class="schema-tag">gateway/schema.py &bull; GPS &amp; Controls Removed</span>
       </article>
 
-      <!-- WIREFRAME BLOCK 3: Vehicle State -->
+      <!-- BLOCK 3: Vehicle State -->
       <article class="card">
         <h2>Vehicle State</h2>
         <p>Gear selector, pedal demand, obstacle radar distance, and body tilt.</p>
@@ -113,7 +137,7 @@
         <span class="schema-tag">lever &bull; throttle &bull; brake &bull; fRadar &bull; bRadar &bull; cImu &bull; rImu</span>
       </article>
 
-      <!-- Ambient Environment -->
+      <!-- BLOCK 4: Ambient Environment -->
       <article class="card">
         <h2>Ambient Environment</h2>
         <p>Daylight brightness and rain sensor readings around the testbed.</p>
@@ -140,62 +164,90 @@
         </table>
       </div>
     </section>
-
-    <!-- WIREFRAME BLOCK 4: VirtualTukzie View -->
-    <section class="card twin-cta-card">
-      <div>
-        <h2>VirtualTukzie 3-D View</h2>
-        <p>Inspect sensor mounting positions and run the interactive vehicle twin view</p>
-      </div>
-      <a href="twins.html" class="btn" style="margin-top:0;">Open 3-D View &rsaquo;</a>
-    </section>
   </main>
 
   <script src="learn.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const packet = { ...window.TUKZIE_MOCK.livePacket };
-      document.getElementById("apiEndpointTag").textContent = window.TUKZIE_MOCK.meta.apiTarget;
-      let sampleCount = 1;
+      // Set D3's read-only endpoint URL here once published (e.g. "/api/v1/telemetry/live")
+      const LIVE_API_URL = null;
 
-      function renderTelemetry(pkt) {
+      const packet = { ...window.TUKZIE_MOCK.livePacket };
+      document.getElementById("apiEndpointTag").textContent =
+        LIVE_API_URL || window.TUKZIE_MOCK.meta.apiTarget;
+
+      let sampleCount = 1;
+      let lastUpdatedText = packet.timestamp || new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      // Render "--" whenever a reading is missing, stale, or non-numeric
+      function fmtNum(val, decimals = 1, unit = "") {
+        if (val === null || val === undefined || val === "" || Number.isNaN(Number(val))) {
+          return "--";
+        }
+        const formatted = Number(val).toFixed(decimals);
+        return unit ? `${formatted} ${unit}` : formatted;
+      }
+
+      function fmtText(val) {
+        if (val === null || val === undefined || val === "") {
+          return "--";
+        }
+        return String(val);
+      }
+
+      function renderTelemetry(pkt, isLive = false) {
         document.getElementById("batteryList").innerHTML = `
-          <li><span class="kv-label">Battery charge</span><span class="kv-val">${pkt.bSOC}%</span></li>
-          <li><span class="kv-label">Pack voltage</span><span class="kv-val">${pkt.bVoltage.toFixed(1)} V</span></li>
-          <li><span class="kv-label">Battery current</span><span class="kv-val">${pkt.bCurrent.toFixed(1)} A</span></li>
-          <li><span class="kv-label">Pack temperature</span><span class="kv-val">${pkt.bTemp.toFixed(1)} &deg;C</span></li>
-          <li><span class="kv-label">Battery fault status</span><span class="kv-val">${pkt.bFault}</span></li>
+          <li><span class="kv-label">Battery charge</span><span class="kv-val">${fmtNum(pkt.bSOC, 0, "%")}</span></li>
+          <li><span class="kv-label">Pack voltage</span><span class="kv-val">${fmtNum(pkt.bVoltage, 1, "V")}</span></li>
+          <li><span class="kv-label">Battery current</span><span class="kv-val">${fmtNum(pkt.bCurrent, 1, "A")}</span></li>
+          <li><span class="kv-label">Pack temperature</span><span class="kv-val">${fmtNum(pkt.bTemp, 1, "&deg;C")}</span></li>
+          <li><span class="kv-label">Battery fault status</span><span class="kv-val">${fmtText(pkt.bFault)}</span></li>
         `;
+
+        const feedLabel = isLive ? "Delayed (D3 Read-Only API)" : "Delayed (Mock Data)";
+        const linkStatus = isLive
+          ? fmtText(pkt.linkHealth || "Connected")
+          : `OK (Sample #${sampleCount})`;
 
         document.getElementById("commList").innerHTML = `
-          <li><span class="kv-label">Data feed mode</span><span class="kv-val">Delayed (Mock Data)</span></li>
+          <li><span class="kv-label">Data feed mode</span><span class="kv-val">${feedLabel}</span></li>
+          <li><span class="kv-label">Last update time</span><span class="kv-val">${fmtText(lastUpdatedText)}</span></li>
           <li><span class="kv-label">Student portal access</span><span class="kv-val">Read-only view</span></li>
           <li><span class="kv-label">GPS &amp; remote controls</span><span class="kv-val">Removed &amp; blocked</span></li>
-          <li><span class="kv-label">Sensor link status</span><span class="kv-val">OK (Sample #${sampleCount})</span></li>
+          <li><span class="kv-label">Link health</span><span class="kv-val">${linkStatus}</span></li>
         `;
 
+        const cPitch = pkt.cImu ? fmtNum(pkt.cImu.pitch, 1, "&deg;") : "--";
+        const cRoll = pkt.cImu ? fmtNum(pkt.cImu.roll, 1, "&deg;") : "--";
+        const rPitch = pkt.rImu ? fmtNum(pkt.rImu.pitch, 1, "&deg;") : "--";
+        const rRoll = pkt.rImu ? fmtNum(pkt.rImu.roll, 1, "&deg;") : "--";
+
         document.getElementById("vehicleStateList").innerHTML = `
-          <li><span class="kv-label">Gear selector</span><span class="kv-val" style="text-transform:capitalize;">${pkt.lever}</span></li>
-          <li><span class="kv-label">Pedals (throttle / brake)</span><span class="kv-val">${pkt.throttle}% / ${pkt.brake}%</span></li>
-          <li><span class="kv-label">Obstacle distance (front / rear)</span><span class="kv-val">${pkt.fRadar.toFixed(2)} m / ${pkt.bRadar.toFixed(2)} m</span></li>
-          <li><span class="kv-label">Body tilt (center sensor)</span><span class="kv-val">Pitch ${pkt.cImu.pitch}&deg;, Roll ${pkt.cImu.roll}&deg;</span></li>
-          <li><span class="kv-label">Body tilt (rear sensor)</span><span class="kv-val">Pitch ${pkt.rImu.pitch}&deg;, Roll ${pkt.rImu.roll}&deg;</span></li>
+          <li><span class="kv-label">Gear selector</span><span class="kv-val" style="text-transform:capitalize;">${fmtText(pkt.lever)}</span></li>
+          <li><span class="kv-label">Pedals (throttle / brake)</span><span class="kv-val">${fmtNum(pkt.throttle, 0, "%")} / ${fmtNum(pkt.brake, 0, "%")}</span></li>
+          <li><span class="kv-label">Obstacle distance (front / rear)</span><span class="kv-val">${fmtNum(pkt.fRadar, 2, "m")} / ${fmtNum(pkt.bRadar, 2, "m")}</span></li>
+          <li><span class="kv-label">Body tilt (center sensor)</span><span class="kv-val">Pitch ${cPitch}, Roll ${cRoll}</span></li>
+          <li><span class="kv-label">Body tilt (rear sensor)</span><span class="kv-val">Pitch ${rPitch}, Roll ${rRoll}</span></li>
         `;
 
         document.getElementById("envList").innerHTML = `
-          <li><span class="kv-label">Daylight brightness</span><span class="kv-val">${pkt.light} lux</span></li>
-          <li><span class="kv-label">Rain level</span><span class="kv-val">${pkt.rain.toFixed(1)} mm/h</span></li>
+          <li><span class="kv-label">Daylight brightness</span><span class="kv-val">${fmtNum(pkt.light, 0, "lux")}</span></li>
+          <li><span class="kv-label">Rain level</span><span class="kv-val">${fmtNum(pkt.rain, 1, "mm/h")}</span></li>
         `;
 
         const rows = [
-          ["bSOC", "Battery charge", `${pkt.bSOC}`, "%", "Read-Only"],
-          ["bVoltage", "Pack voltage", `${pkt.bVoltage.toFixed(1)}`, "V", "Read-Only"],
-          ["bCurrent", "Battery current", `${pkt.bCurrent.toFixed(1)}`, "A", "Read-Only"],
-          ["bTemp", "Pack temperature", `${pkt.bTemp.toFixed(1)}`, "°C", "Read-Only"],
-          ["lever", "Gear selector", `${pkt.lever}`, "state", "Read-Only"],
-          ["throttle / brake", "Throttle & brake pedals", `${pkt.throttle} / ${pkt.brake}`, "%", "Read-Only"],
-          ["fRadar / bRadar", "Front & rear radar distance", `${pkt.fRadar.toFixed(2)} / ${pkt.bRadar.toFixed(2)}`, "m", "Read-Only"],
-          ["light / rain", "Daylight & rain sensors", `${pkt.light} / ${pkt.rain.toFixed(1)}`, "lux / mm/h", "Read-Only"]
+          ["bSOC", "Battery charge", fmtNum(pkt.bSOC, 0), "%", "Read-Only"],
+          ["bVoltage", "Pack voltage", fmtNum(pkt.bVoltage, 1), "V", "Read-Only"],
+          ["bCurrent", "Battery current", fmtNum(pkt.bCurrent, 1), "A", "Read-Only"],
+          ["bTemp", "Pack temperature", fmtNum(pkt.bTemp, 1), "°C", "Read-Only"],
+          ["lever", "Gear selector", fmtText(pkt.lever), "state", "Read-Only"],
+          ["throttle / brake", "Throttle & brake pedals", `${fmtNum(pkt.throttle, 0)} / ${fmtNum(pkt.brake, 0)}`, "%", "Read-Only"],
+          ["fRadar / bRadar", "Front & rear radar distance", `${fmtNum(pkt.fRadar, 2)} / ${fmtNum(pkt.bRadar, 2)}`, "m", "Read-Only"],
+          ["light / rain", "Daylight & rain sensors", `${fmtNum(pkt.light, 0)} / ${fmtNum(pkt.rain, 1)}`, "lux / mm/h", "Read-Only"]
         ];
 
         document.getElementById("schemaTableBody").innerHTML = rows.map(r => `
@@ -209,16 +261,43 @@
         `).join("");
       }
 
-      renderTelemetry(packet);
+      async function fetchLiveTelemetry() {
+        if (!LIVE_API_URL) {
+          renderTelemetry(packet, false);
+          return;
+        }
+        try {
+          const response = await fetch(LIVE_API_URL, { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          lastUpdatedText = data.timestamp || new Date().toLocaleTimeString();
+          renderTelemetry(data, true);
+        } catch (err) {
+          // Show "--" across readings if the delayed endpoint is unreachable
+          lastUpdatedText = "Unavailable";
+          renderTelemetry({}, true);
+        }
+      }
+
+      fetchLiveTelemetry();
 
       document.getElementById("refreshPacketBtn").addEventListener("click", () => {
+        if (LIVE_API_URL) {
+          fetchLiveTelemetry();
+          return;
+        }
         sampleCount++;
+        lastUpdatedText = new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
         packet.bVoltage = +(73.1 + Math.random() * 0.6).toFixed(1);
         packet.bCurrent = +(13.8 + Math.random() * 1.1).toFixed(1);
         packet.bTemp = +(28.3 + Math.random() * 0.5).toFixed(1);
         packet.fRadar = +(3.35 + Math.random() * 0.25).toFixed(2);
         packet.light = Math.round(625 + Math.random() * 35);
-        renderTelemetry(packet);
+        renderTelemetry(packet, false);
       });
     });
   </script>
