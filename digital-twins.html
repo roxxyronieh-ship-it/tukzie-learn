@@ -117,6 +117,9 @@
       font-weight: 700;
       cursor: not-allowed;
     }
+    .virtual-tukzie-section{
+      margin-bottom: 1.5 rem;
+    }
   </style>
 </head>
 <body data-page-title="Digital Twins">
@@ -134,6 +137,36 @@
     </section>
 
     <section class="labs-grid" id="twinsGrid" aria-label="Digital twin notebooks"></section>
+    <article class="card lab-card" id="virtual-tukzie-card">
+      <div>
+        <h2 class="lab-title">VirtualTukzie 3-D Walkthrough</h2>
+          <p class="lab-sentence">
+            Explore Samson Okuthe’s interactive 3-D Gaussian Splat scan of the Tukzie vehicle and lab. Use the Front, Side, Rear / Chassis, and Overview buttons, run the Guided Tour, and inspect mounting positions for IMU1, IMU2, and the camera.
+          </p>
+          <p class="lab-levels">
+            <strong>How this differs from the notebooks above:</strong> This is a spatial 3-D walkthrough for inspecting hardware layout rather than a Python maths model. Its live telemetry panel displays <em>not connected</em> until a live stream is active.
+          </p>
+      </div>
+      <div class="lab-meta-box">
+          <span class="local-server-note">
+            <strong>Local server note:</strong> Links to <code>http://localhost:8000/dashboard.html</code>, which works when a local HTTP server is running inside your <code>VirtualTukzie</code> folder (with <code>splat/Tukzie.ply</code>) until shared portal hosting is configured.
+          </span>
+          <span class="laptop-note">Best viewed on a desktop or laptop browser.</span>
+        </div>
+
+        <div class="lab-footer">
+          <a
+            href="http://localhost:8000/dashboard.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn lab-btn"
+          >
+            Open VirtualTukzie
+          </a>
+        </div>
+      </article>
+    </section>
+      
   </main>
 
   <script src="learn.js"></script>
