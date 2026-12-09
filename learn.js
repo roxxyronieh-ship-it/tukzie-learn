@@ -101,12 +101,25 @@ window.TUKZIE_MOCK = {
     }
   ]
 };
+
 // ---- Week 3: mock-to-API switch ----
-const USE_API = false;   // change to true when D3's API is ready
+const USE_API = false;   // change to true ONLY when D3's live telemetry API is ready
 const API_BASE = "";     // paste D3's base URL here, no trailing slash
 const LIVE_PATH = "/api/v1/telemetry/live"; // Change to D3's path
+
+// Per-dataset endpoints or local JSON paths (e.g. "/api/v1/datasets/battery" or "./data/battery.json").
+// Set ONLY the 1 dataset D3 gives you today; leave the other 4 as null to keep mock data.
+const DATASET_SOURCES = {
+  "ds-battery": null,
+  "ds-traction": null,
+  "ds-thermal": null,
+  "ds-imu-radar": null,
+  "ds-ambient": null
+};
+
 async function fetchJSON(path) {
-  const res = await fetch(API_BASE + path);
+  const url = path.startsWith("http") || path.startsWith("./") ? path : API_BASE + path;
+  const res = await fetch(url);
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
 }
@@ -126,17 +139,41 @@ async function getLiveStatus() {
 }
 
 async function getDatasets() {
-  if (!USE_API) {
-    return { ok: true, source: "mock", data: window.TUKZIE_DATASETS || [] };
-  }
-  try {
-    const json = await fetchJSON("/api/v1/datasets");
-    // Adjust to match D3's format (title, labels, values etc.)
-    return { ok: true, source: "api", data: json };
-  } catch (err) {
-    console.error("Datasets failed:", err);
-    return { ok: false, source: "api", error: "Datasets unavailable right now." };
-  }
+  const baseList = window.TUKZIE_DATASETS || window.TUKZIE_MOCK.datasets || [];
+  let connectedCount = 0;
+
+  const merged = await Promise.all(
+    baseList.map(async (ds) => {
+      const sourcePath = DATASET_SOURCES[ds.id];
+      if (!sourcePath) {
+        return { ...ds, source: "mock" };
+      }
+      try {
+        const json = await fetchJSON(sourcePath);
+        connectedCount++;
+        // Map D3's dataset fields onto the card structure (adjust keys once D3 shares her format)
+        return {
+          ...ds,
+          ...json,
+          source: "api"
+        };
+      } catch (err) {
+        console.error(`Dataset ${ds.id} failed:`, err);
+        return {
+          ...ds,
+          source: "mock",
+          loadError: "Real dataset unavailable; showing sample data."
+        };
+      }
+    })
+  );
+
+  return {
+    ok: true,
+    source: connectedCount > 0 ? "api" : "mock",
+    connectedCount,
+    data: merged
+  };
 }
 
 // Week 2 Local Student Account Registry (pre-seeded with demo student account)
@@ -150,6 +187,7 @@ function hashToken(str) {
   }
   return (h >>> 0).toString(16);
 }
+
 function getStudentAccounts() {
   try {
     const saved = JSON.parse(localStorage.getItem(ACCOUNTS_KEY));
@@ -219,7 +257,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <ul class="hub-links">${navItems}</ul>
       </nav>
       <div class="status-strip">
-        <span>Telemetry: <span class="badge ${window.TUKZIE_MOCK.meta.status}">${window.TUKZIE_MOCK.meta.statusLabel}</span></span>
+        <span>Telemetry: <span class="badge ${USE_API ? "live" : window.TUKZIE_MOCK.meta.status}">${USE_API ? "Delayed (D3 API)" : window.TUKZIE_MOCK.meta.statusLabel}</span></span>
         <span>Updated: <strong>${window.TUKZIE_MOCK.meta.lastUpdate}</strong> &bull; GPS &amp; Controls Disabled</span>
       </div>
     `;
