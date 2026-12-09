@@ -101,6 +101,43 @@ window.TUKZIE_MOCK = {
     }
   ]
 };
+// ---- Week 3: mock-to-API switch ----
+const USE_API = false;   // change to true when D3's API is ready
+const API_BASE = "";     // paste D3's base URL here, no trailing slash
+
+async function fetchJSON(path) {
+  const res = await fetch(API_BASE + path);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function getLiveStatus() {
+  if (!USE_API) {
+    return { ok: true, source: "mock", data: window.TUKZIE_MOCK.livePacket };
+  }
+  try {
+    const json = await fetchJSON("/api/v1/telemetry/live");
+    // Adjust field names here once D3 gives you the sample JSON
+    return { ok: true, source: "api", data: json };
+  } catch (err) {
+    console.error("Live status failed:", err);
+    return { ok: false, source: "api", error: "Live data unavailable right now." };
+  }
+}
+
+async function getDatasets() {
+  if (!USE_API) {
+    return { ok: true, source: "mock", data: window.TUKZIE_MOCK.datasets };
+  }
+  try {
+    const json = await fetchJSON("/api/v1/datasets");
+    // Adjust to match D3's format (title, labels, values etc.)
+    return { ok: true, source: "api", data: json };
+  } catch (err) {
+    console.error("Datasets failed:", err);
+    return { ok: false, source: "api", error: "Datasets unavailable right now." };
+  }
+}
 
 // Week 2 Local Student Account Registry (pre-seeded with demo student account)
 const ACCOUNTS_KEY = "tukzie_student_accounts_v2";
