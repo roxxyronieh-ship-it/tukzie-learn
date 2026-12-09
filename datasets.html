@@ -155,15 +155,20 @@
   <script src="learn.js"></script>
   <script src="mock-data.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       const grid = document.getElementById("datasetsGrid");
-      const datasets = window.TUKZIE_DATASETS || [];
+      grid.innerHTML = `<article class="card"><p>Loading datasets...</p></article>`;
 
+      const result = await getDatasets();
+      const datasets = result.ok ? result.data : [];
+      grid.innerHTML = "";
+      
       if (!datasets.length) {
         grid.innerHTML = `
           <article class="card">
-            <h2>Dataset script not loaded</h2>
-            <p>Confirm <code>mock-data.js</code> is saved inside <code>website/static/learn/</code> and refresh this page.</p>
+            <h2>Datasets unavailable</h2>
+            <p>${result.ok
+               ? "No datasets were found. Confirm <code>mock-data.js</code> is saved in the same folder and refresh." : result.error}</p>
           </article>
         `;
         return;
