@@ -170,12 +170,14 @@
   <script>
     document.addEventListener("DOMContentLoaded", () => {
           const packet = { ...window.TUKZIE_MOCK.livePacket };
+          const MOCK_NOTE = document.getElementById("feedModeNote").textContent;
+          const LIVE_NOTE = "Delayed, read only feed from the Tukzie data service.";
       document.getElementById("apiEndpointTag").textContent =
-        window.TUKZIE_MOCK.meta.apiTarget;
-
+        USE_API ? LIVE_PATH : window.TUKZIE_MOCK.meta.apiTarget;
       if (USE_API) {
-        document.getElementById("feedModeNote").textContent =
-          "Delayed, read-only feed from the Tukzie data service.";
+        document.getElementById("beginnerBox").innerHTML =
+         "<strong>Beginner summary:</strong> This page shows a delayed, read-only snapshot of the vehicle's battery, communication links, and state. It has no GPS or remote controls.";
+        document.getElementById("feedModeNote").textContent = LIVE_NOTE; 
         document.getElementById("refreshPacketBtn").textContent = "Refresh";
       }
       let sampleCount = 1;
@@ -265,6 +267,8 @@
       async function fetchLiveTelemetry() {
        const result = await getLiveStatus();
        if (result.ok) {
+          document.getElementById("feedModeNote").textContent =
+            result.source == "api" ? LIVE_NOTE : MOCK_NOTE;
           const isApi = result.source === "api";
           if (isApi) {
             lastUpdatedText = result.data.timestamp || new Date().toLocaleTimeString();
