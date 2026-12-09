@@ -169,13 +169,15 @@
   <script src="learn.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      // Set D3's read-only endpoint URL here once published (e.g. "/api/v1/telemetry/live")
-      const LIVE_API_URL = null;
-
-      const packet = { ...window.TUKZIE_MOCK.livePacket };
+          const packet = { ...window.TUKZIE_MOCK.livePacket };
       document.getElementById("apiEndpointTag").textContent =
-        LIVE_API_URL || window.TUKZIE_MOCK.meta.apiTarget;
+        window.TUKZIE_MOCK.meta.apiTarget;
 
+      if (USE_API) {
+        document.getElementById("feedModeNote").textContent =
+          "Delayed, read-only feed from the Tukzie data service.";
+        document.getElementById("refreshPacketBtn").textContent = "Refresh";
+      }
       let sampleCount = 1;
       let lastUpdatedText = packet.timestamp || new Date().toLocaleTimeString([], {
         hour: "2-digit",
@@ -260,29 +262,25 @@
           </tr>
         `).join("");
       }
-
       async function fetchLiveTelemetry() {
-        if (!LIVE_API_URL) {
-          renderTelemetry(packet, false);
-          return;
-        }
-        try {
-          const response = await fetch(LIVE_API_URL, { cache: "no-store" });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const data = await response.json();
-          lastUpdatedText = data.timestamp || new Date().toLocaleTimeString();
-          renderTelemetry(data, true);
-        } catch (err) {
-          // Show "--" across readings if the delayed endpoint is unreachable
+       const result = await getLiveStatus();
+       if (result.ok) {
+          const isApi = result.source === "api";
+          if (isApi) {
+            lastUpdatedText = result.data.timestamp || new Date().toLocaleTimeString();
+          }
+          renderTelemetry(isApi ? result.data : packet, isApi);
+        } else {
           lastUpdatedText = "Unavailable";
-          renderTelemetry({}, true);
+          document.getElementById("feedModeNote").textContent = result.error;
+          renderTelemetry({}, true); 
         }
       }
 
       fetchLiveTelemetry();
 
       document.getElementById("refreshPacketBtn").addEventListener("click", () => {
-        if (LIVE_API_URL) {
+        if (USE_API) {
           fetchLiveTelemetry();
           return;
         }
