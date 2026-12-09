@@ -46,15 +46,23 @@
       font-size: 1.25rem;
       color: var(--primary);
     }
-    .mock-badge {
+    .mock-badge,
+    .live-badge {
       display: inline-block;
       padding: 0.25rem 0.65rem;
       border-radius: 999px;
       font-size: 1rem;
       font-weight: 700;
+    }
+    .mock-badge {
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #f59e0b;
+    }
+    .live-badge {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #22c55e;
     }
     .desc-units-box {
       background: var(--surface-alt);
@@ -72,6 +80,16 @@
       margin: 0;
       font-size: 1rem;
       color: var(--text);
+    }
+    .extra-meta {
+      margin-top: 0.6rem;
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .extra-meta code {
+      word-break: break-all;
+      font-size: 0.9rem;
     }
     .unit-pills {
       display: flex;
@@ -141,14 +159,14 @@
   <main class="container">
     <section class="hero">
       <h1>Tukzie Telemetry Datasets</h1>
-      <p>Inspect repeatable mock sensor runs from the UCT three-wheeled electric vehicle testbed and download CSV files for offline analysis.</p>
+      <p>Inspect repeatable sensor runs from the UCT three-wheeled electric vehicle testbed and download CSV files for offline analysis.</p>
     </section>
 
-    <section class="info-banner" aria-label="How to read these datasets">
+    <section class="info-banner" id="datasetsBanner" aria-label="How to read these datasets">
       <strong>How to read these datasets:</strong> All five datasets below are synthetic <strong>Mock data</strong> dated <strong>1 December 2026</strong> (120 rows each). Column names carry SI units (<code>V</code>, <code>A</code>, <code>m/s&sup2;</code>, <code>m</code>, <code>dBm</code>, <code>dB</code>, <code>%</code>), battery current is negative while discharging, and CSV files use decimal points (<code>.</code>) with <strong>UTC</strong> timestamps while charts display <strong>SAST (UTC+2)</strong>.
     </section>
 
-    <section class="datasets-grid" id="datasetsGrid" aria-label="Mock telemetry datasets"></section>
+    <section class="datasets-grid" id="datasetsGrid" aria-label="Telemetry datasets"></section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -162,19 +180,36 @@
       const result = await getDatasets();
       const datasets = result.ok ? result.data : [];
       grid.innerHTML = "";
-      
+
       if (!datasets.length) {
         grid.innerHTML = `
           <article class="card">
             <h2>Datasets unavailable</h2>
             <p>${result.ok
-               ? "No datasets were found. Confirm <code>mock-data.js</code> is saved in the same folder and refresh." : result.error}</p>
+              ? "No datasets were found. Confirm <code>mock-data.js</code> is saved in the same folder and refresh."
+              : result.error}</p>
           </article>
         `;
         return;
       }
 
+      if (result.connectedCount > 0) {
+        const mockCount = datasets.length - result.connectedCount;
+        document.getElementById("datasetsBanner").innerHTML =
+          `<strong>How to read these datasets:</strong> <strong>${result.connectedCount}</strong> dataset below uses recorded testbed data while <strong>${mockCount}</strong> still show synthetic <strong>Mock data</strong> until uploaded. Column names carry SI units (<code>V</code>, <code>A</code>, <code>m/s&sup2;</code>, <code>m</code>, <code>dBm</code>, <code>dB</code>, <code>%</code>), battery current is negative while discharging, and CSV files use decimal points (<code>.</code>) with <strong>UTC</strong> timestamps while charts display <strong>SAST (UTC+2)</strong>.`;
+      }
+
       function downloadCsv(dataset) {
+        if (dataset.downloadUrl) {
+          const link = document.createElement("a");
+          link.href = dataset.downloadUrl;
+          link.download = dataset.filename || `${dataset.id}.csv`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          return;
+        }
+
         const header = dataset.columns.join(",");
         const body = dataset.rows.map((row) =>
           dataset.columns.map((col) => row[col]).join(",")
@@ -197,7 +232,8 @@
         const parts = ds.chartKeys.map((key) => {
           const colIdx = ds.columns.indexOf(key);
           const unit = colIdx >= 0 ? ds.units[colIdx] : "";
-          const vals = ds.rows.map((r) => r[key]);
+          const vals = ds.rows.map((r) => Number(r[key])).filter((v) => !Number.isNaN(v));
+          if (!vals.length) return `${key}: no numeric points`;
           const minVal = Math.min(...vals);
           const maxVal = Math.max(...vals);
           return `${key} ranges from ${minVal} to ${maxVal}${unit ? " " + unit : ""}`;
@@ -215,9 +251,23 @@
         card.className = "card dataset-card";
         card.id = `dataset-${ds.id}`;
 
+        const isLive = ds.source === "api";
+        const badgeClass = isLive ? "live-badge" : "mock-badge";
+        const badgeText = isLive ? (ds.badge || "Recorded data") : (ds.badge || "Mock data");
+
         const unitPillsHtml = ds.columns
-          .map((col, idx) => `<li><code>${col}</code> (${ds.units[idx]})</li>`)
+          .map((col, idx) => `<li><code>${col}</code> (${ds.units[idx] || ""})</li>`)
           .join("");
+
+        const extraLines = [];
+        if (ds.sampleRate) extraLines.push(`<strong>Sample rate:</strong> ${ds.sampleRate}`);
+        if (ds.limitations) extraLines.push(`<strong>Limitations:</strong> ${ds.limitations}`);
+        if (ds.sha256) extraLines.push(`<strong>SHA-256:</strong> <code>${ds.sha256}</code>`);
+        if (ds.loadError) extraLines.push(`<strong>Note:</strong> ${ds.loadError}`);
+
+        const extraMetaHtml = extraLines.length
+          ? `<div class="extra-meta">${extraLines.join("<br>")}</div>`
+          : "";
 
         const summaryText = buildSummaryText(ds);
 
@@ -225,13 +275,14 @@
           <div>
             <div class="card-top">
               <h2>${ds.title}</h2>
-              <span class="mock-badge">${ds.badge}</span>
+              <span class="${badgeClass}">${badgeText}</span>
             </div>
 
             <div class="desc-units-box" style="margin-top: 0.75rem;">
               <div class="desc-units-title">Short description &amp; units</div>
               <p>${ds.description}</p>
               <ul class="unit-pills">${unitPillsHtml}</ul>
+              ${extraMetaHtml}
             </div>
           </div>
 
