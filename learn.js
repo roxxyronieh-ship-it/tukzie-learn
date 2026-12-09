@@ -127,7 +127,7 @@ async function getLiveStatus() {
 
 async function getDatasets() {
   if (!USE_API) {
-    return { ok: true, source: "mock", data: window.TUKZIE_MOCK.datasets };
+    return { ok: true, source: "mock", data: window.TUKZIE_DATASETS || [] };
   }
   try {
     const json = await fetchJSON("/api/v1/datasets");
