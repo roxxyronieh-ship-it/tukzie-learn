@@ -104,7 +104,7 @@ window.TUKZIE_MOCK = {
 // ---- Week 3: mock-to-API switch ----
 const USE_API = false;   // change to true when D3's API is ready
 const API_BASE = "";     // paste D3's base URL here, no trailing slash
-
+const LIVE_PATH = "/api/v1/telemetry/live"; // Change to D3's path
 async function fetchJSON(path) {
   const res = await fetch(API_BASE + path);
   if (!res.ok) throw new Error("HTTP " + res.status);
@@ -116,7 +116,7 @@ async function getLiveStatus() {
     return { ok: true, source: "mock", data: window.TUKZIE_MOCK.livePacket };
   }
   try {
-    const json = await fetchJSON("/api/v1/telemetry/live");
+    const json = await fetchJSON(LIVE_PATH);
     // Adjust field names here once D3 gives you the sample JSON
     return { ok: true, source: "api", data: json };
   } catch (err) {
