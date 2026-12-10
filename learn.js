@@ -107,19 +107,13 @@ const USE_API = false; // Keep false for live.html until D3 provides /api/v1/tel
 const API_BASE = "http://196.24.145.201:8000";
 const LIVE_PATH = "/api/v1/telemetry/live";
 const CATALOG_PATH = "/api/v1/datasets";
-const API_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdHVkZW50MSIsInJvbGUiOiJzdHVkZW50IiwiZXhwIjoxNzk2ODk3OTY2fQ.8P0rLEGsTwNVrhImpDGoEaR9mtkgrn17AAPTUYO-Ywl";
-
+const API_TOKEN = "";
+  
 // Only datasets with a non-null apiId connect to D3's API; the rest stay on mock data.
 // When D3 sends another dataset later, simply change its apiId from null (e.g. "DS1") and set chartKeys.
 const DATASET_CONFIG = {
   vibration: { apiId: null, chartKeys: [] },
-  battery: {
-    apiId: "DS2",
-    columns: ["t", "soc_pct", "pack_voltage_v", "pack_current_a", "temp_1_c", "temp_2_c", "temp_3_c", "bms_age_s"],
-    units: ["UTC", "%", "V", "A", "°C", "°C", "°C", "s"],
-    chartKeys: ["pack_voltage_v", "pack_current_a"]
-  },
+  battery: { apiId: null, chartKeys: [] },
   distance: { apiId: null, chartKeys: [] },
   radio: { apiId: null, chartKeys: [] },
   outage: { apiId: null, chartKeys: [] }
