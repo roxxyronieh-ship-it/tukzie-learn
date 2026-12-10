@@ -106,15 +106,38 @@ window.TUKZIE_MOCK = {
 const USE_API = false; // Keep false for live.html until D3 provides /api/v1/telemetry/live
 const API_BASE = "http://196.24.145.201:8000";
 const LIVE_PATH = "/api/v1/telemetry/live";
+const CATALOG_PATH = "/api/v1/datasets";
 const API_TOKEN =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdHVkZW50MSIsInJvbGUiOiJzdHVkZW50IiwiZXhwIjoxNzk2ODk3OTY2fQ.8P0rLEGsTwNVrhImpDGoEaR9mtkgrn17AAPTUYO-Ywl";
 
-// Connect DS2 (Battery) while leaving the other 4 datasets on mock data
-const DS2_CONFIG = {
-  catalogPath: "/api/v1/datasets",
-  dataPath: "/api/v1/datasets/DS2/data",
-  packagePath: "/api/v1/datasets/DS2/package"
+// Only datasets with a non-null apiId connect to D3's API; the rest stay on mock data.
+// When D3 sends another dataset later, simply change its apiId from null (e.g. "DS1") and set chartKeys.
+const DATASET_CONFIG = {
+  vibration: { apiId: null, chartKeys: [] },
+  battery: {
+    apiId: "DS2",
+    columns: ["t", "soc_pct", "pack_voltage_v", "pack_current_a", "temp_1_c", "temp_2_c", "temp_3_c", "bms_age_s"],
+    units: ["UTC", "%", "V", "A", "°C", "°C", "°C", "s"],
+    chartKeys: ["pack_voltage_v", "pack_current_a"]
+  },
+  distance: { apiId: null, chartKeys: [] },
+  radio: { apiId: null, chartKeys: [] },
+  outage: { apiId: null, chartKeys: [] }
 };
+
+function inferUnit(col) {
+  if (col === "t" || col === "time_utc") return "UTC";
+  if (col.endsWith("_pct")) return "%";
+  if (col.endsWith("_v")) return "V";
+  if (col.endsWith("_a")) return "A";
+  if (col.endsWith("_c")) return "°C";
+  if (col.endsWith("_mps2")) return "m/s²";
+  if (col.endsWith("_m")) return "m";
+  if (col.endsWith("_dbm")) return "dBm";
+  if (col.endsWith("_db")) return "dB";
+  if (col.endsWith("_s")) return "s";
+  return "";
+}
 
 async function fetchJSON(path) {
   const url = path.startsWith("http") || path.startsWith("./") ? path : API_BASE + path;
@@ -141,61 +164,67 @@ async function getLiveStatus() {
 
 async function getDatasets() {
   const baseList = window.TUKZIE_DATASETS || window.TUKZIE_MOCK.datasets || [];
+  const hasAnyLive = Object.values(DATASET_CONFIG).some((cfg) => Boolean(cfg.apiId));
+
+  let catalogList = [];
+  if (hasAnyLive) {
+    try {
+      const catalogRes = await fetchJSON(CATALOG_PATH);
+      catalogList = Array.isArray(catalogRes) ? catalogRes : (catalogRes?.datasets || []);
+    } catch {
+      catalogList = [];
+    }
+  }
+
   let connectedCount = 0;
 
   const merged = await Promise.all(
     baseList.map(async (ds) => {
-      const isBattery = ds.id === "battery" || ds.id === "ds-battery" || ds.id === "DS2";
-      if (!isBattery) {
+      const cleanId = (ds.id || "").replace(/^ds-/, "");
+      const cfg = DATASET_CONFIG[ds.id] || DATASET_CONFIG[cleanId];
+
+      // Leave unconfigured datasets untouched on mock data
+      if (!cfg || !cfg.apiId) {
         return { ...ds, source: "mock" };
       }
 
       try {
-        const [dataRes, catalogRes] = await Promise.all([
-          fetchJSON(DS2_CONFIG.dataPath),
-          fetchJSON(DS2_CONFIG.catalogPath).catch(() => null)
-        ]);
-
-        const catalogList = Array.isArray(catalogRes)
-          ? catalogRes
-          : (catalogRes?.datasets || []);
-        const ds2Meta = catalogList.find((item) => item.id === "DS2") || {};
+        const dataRes = await fetchJSON(`/api/v1/datasets/${cfg.apiId}/data`);
+        const meta = catalogList.find((item) => item.id === cfg.apiId) || {};
 
         const normalizedRows = (dataRes.rows || []).map((r) => ({
           ...r,
           t: r.time_utc || r.t
         }));
 
+        const cols = cfg.columns || [
+          "t",
+          ...(dataRes.columns || []).filter((c) => c !== "time_utc" && !c.endsWith("_ok"))
+        ];
+        const units = cfg.units || cols.map(inferUnit);
+        const chartKeys = cfg.chartKeys?.length ? cfg.chartKeys : cols.slice(1, 3);
+
         connectedCount++;
         return {
           ...ds,
           source: "api",
-          badge: `DS2 Recorded (${dataRes.row_count || normalizedRows.length} rows)`,
-          columns: [
-            "t",
-            "soc_pct",
-            "pack_voltage_v",
-            "pack_current_a",
-            "temp_1_c",
-            "temp_2_c",
-            "temp_3_c",
-            "bms_age_s"
-          ],
-          units: ["UTC", "%", "V", "A", "°C", "°C", "°C", "s"],
-          chartKeys: ["pack_voltage_v", "pack_current_a"],
+          badge: `${cfg.apiId} Recorded (${dataRes.row_count || normalizedRows.length} rows)`,
+          columns: cols,
+          units,
+          chartKeys,
           rows: normalizedRows,
-          filename: "DS2.zip",
-          packagePath: DS2_CONFIG.packagePath,
-          sampleRate: ds2Meta.sample_rate || ds.sampleRate || "1 Hz",
-          limitations: ds2Meta.licence ? `Licence: ${ds2Meta.licence}` : ds.limitations,
-          sha256: ds2Meta.sha256 || ds2Meta.checksum || ds.sha256
+          filename: `${cfg.apiId}.zip`,
+          packagePath: `/api/v1/datasets/${cfg.apiId}/package`,
+          sampleRate: meta.sample_rate || ds.sampleRate,
+          limitations: meta.licence ? `Licence: ${meta.licence}` : ds.limitations,
+          sha256: meta.sha256 || meta.checksum || ds.sha256
         };
       } catch (err) {
-        console.error("DS2 fetch failed:", err);
+        console.error(`${cfg.apiId} fetch failed:`, err);
         return {
           ...ds,
           source: "mock",
-          loadError: "Could not reach DS2 API; showing mock data."
+          loadError: `Could not reach ${cfg.apiId} API; showing mock data.`
         };
       }
     })
