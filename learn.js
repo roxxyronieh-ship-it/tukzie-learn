@@ -102,24 +102,26 @@ window.TUKZIE_MOCK = {
   ]
 };
 
-// ---- Week 3: mock-to-API switch ----
-const USE_API = false;   // change to true ONLY when D3's live telemetry API is ready
-const API_BASE = "";     // paste D3's base URL here, no trailing slash
-const LIVE_PATH = "/api/v1/telemetry/live"; // Change to D3's path
+// ---- Week 3: D3 API configuration ----
+const USE_API = false; // Keep false for live.html until D3 provides /api/v1/telemetry/live
+const API_BASE = "http://196.24.145.201:8000";
+const LIVE_PATH = "/api/v1/telemetry/live";
+const API_TOKEN =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdHVkZW50MSIsInJvbGUiOiJzdHVkZW50IiwiZXhwIjoxNzk2ODk3OTY2fQ.8P0rLEGsTwNVrhImpDGoEaR9mtkgrn17AAPTUYO-Ywl";
 
-// Per-dataset endpoints or local JSON paths (e.g. "/api/v1/datasets/battery" or "./data/battery.json").
-// Set ONLY the 1 dataset D3 gives you today; leave the other 4 as null to keep mock data.
-const DATASET_SOURCES = {
-  "ds-battery": null,
-  "ds-traction": null,
-  "ds-thermal": null,
-  "ds-imu-radar": null,
-  "ds-ambient": null
+// Connect DS2 (Battery) while leaving the other 4 datasets on mock data
+const DS2_CONFIG = {
+  catalogPath: "/api/v1/datasets",
+  dataPath: "/api/v1/datasets/DS2/data",
+  packagePath: "/api/v1/datasets/DS2/package"
 };
 
 async function fetchJSON(path) {
   const url = path.startsWith("http") || path.startsWith("./") ? path : API_BASE + path;
-  const res = await fetch(url);
+  const headers = url.startsWith(API_BASE) && API_TOKEN
+    ? { Authorization: `Bearer ${API_TOKEN}` }
+    : {};
+  const res = await fetch(url, { headers });
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.json();
 }
@@ -130,7 +132,6 @@ async function getLiveStatus() {
   }
   try {
     const json = await fetchJSON(LIVE_PATH);
-    // Adjust field names here once D3 gives you the sample JSON
     return { ok: true, source: "api", data: json };
   } catch (err) {
     console.error("Live status failed:", err);
@@ -144,25 +145,57 @@ async function getDatasets() {
 
   const merged = await Promise.all(
     baseList.map(async (ds) => {
-      const sourcePath = DATASET_SOURCES[ds.id];
-      if (!sourcePath) {
+      const isBattery = ds.id === "battery" || ds.id === "ds-battery" || ds.id === "DS2";
+      if (!isBattery) {
         return { ...ds, source: "mock" };
       }
+
       try {
-        const json = await fetchJSON(sourcePath);
+        const [dataRes, catalogRes] = await Promise.all([
+          fetchJSON(DS2_CONFIG.dataPath),
+          fetchJSON(DS2_CONFIG.catalogPath).catch(() => null)
+        ]);
+
+        const catalogList = Array.isArray(catalogRes)
+          ? catalogRes
+          : (catalogRes?.datasets || []);
+        const ds2Meta = catalogList.find((item) => item.id === "DS2") || {};
+
+        const normalizedRows = (dataRes.rows || []).map((r) => ({
+          ...r,
+          t: r.time_utc || r.t
+        }));
+
         connectedCount++;
-        // Map D3's dataset fields onto the card structure (adjust keys once D3 shares her format)
         return {
           ...ds,
-          ...json,
-          source: "api"
+          source: "api",
+          badge: `DS2 Recorded (${dataRes.row_count || normalizedRows.length} rows)`,
+          columns: [
+            "t",
+            "soc_pct",
+            "pack_voltage_v",
+            "pack_current_a",
+            "temp_1_c",
+            "temp_2_c",
+            "temp_3_c",
+            "bms_age_s"
+          ],
+          units: ["UTC", "%", "V", "A", "°C", "°C", "°C", "s"],
+          chartKeys: ["pack_voltage_v", "pack_current_a"],
+          rows: normalizedRows,
+          filename: "DS2.zip",
+          packagePath: DS2_CONFIG.packagePath,
+          sampleRate: ds2Meta.sample_rate || ds.sampleRate || "1 Hz",
+          limitations: ds2Meta.licence ? `Licence: ${ds2Meta.licence}` : ds.limitations,
+          sha256: ds2Meta.sha256 || ds2Meta.checksum || ds.sha256
         };
       } catch (err) {
-        console.error(`Dataset ${ds.id} failed:`, err);
+        console.error("DS2 fetch failed:", err);
         return {
           ...ds,
           source: "mock",
-          loadError: "Real dataset unavailable; showing sample data."
+          loadError: "Could not reach DS2 API; showing mock data."
         };
       }
     })
