@@ -163,7 +163,7 @@
     </section>
 
     <section class="info-banner" id="datasetsBanner" aria-label="How to read these datasets">
-      <strong>How to read these datasets:</strong> All five datasets below are synthetic <strong>Mock data</strong> dated <strong>1 December 2026</strong> (120 rows each). Column names carry SI units (<code>V</code>, <code>A</code>, <code>m/s&sup2;</code>, <code>m</code>, <code>dBm</code>, <code>dB</code>, <code>%</code>), battery current is negative while discharging, and CSV files use decimal points (<code>.</code>) with <strong>UTC</strong> timestamps while charts display <strong>SAST (UTC+2)</strong>.
+      <strong>How to read these datasets:</strong> <span id="bannerSource">All five datasets below are synthetic <strong>Mock data</strong> dated <strong>1 December 2026</strong> (120 rows each).</span> Column names carry SI units (<code>V</code>, <code>A</code>, <code>m/s&sup2;</code>, <code>m</code>, <code>dBm</code>, <code>dB</code>, <code>%</code>), battery current is negative while discharging, and CSV files use decimal points (<code>.</code>) with <strong>UTC</strong> timestamps while charts display <strong>SAST (UTC+2)</strong>.
     </section>
 
     <section class="datasets-grid" id="datasetsGrid" aria-label="Telemetry datasets"></section>
@@ -178,7 +178,21 @@
       grid.innerHTML = `<article class="card"><p>Loading datasets...</p></article>`;
 
       const result = await getDatasets();
-      const datasets = result.ok ? result.data : [];
+      let datasets = result.ok ? result.data : [];
+
+      // Local-only real data. Never commit ds2-local.json to GitHub.
+      try {
+        const r = await fetch("ds2-local.json", { cache: "no-store" });
+        if (r.ok) datasets = [await r.json(), ...datasets];
+      } catch (e) { /* No local file on public site: mock data only */ }
+
+      const realCount = datasets.filter(d => d.badge === "Real data").length;
+      const bannerEl = document.getElementById("bannerSource");
+      if (realCount > 0 && bannerEl) {
+        bannerEl.innerHTML =
+          `${realCount} dataset below is <strong>Real data</strong> from the Tukzie vehicle (UCT internal use only). The other ${datasets.length - realCount} are synthetic <strong>Mock data</strong>.`;
+      }
+
       grid.innerHTML = "";
 
       if (!datasets.length) {
@@ -251,7 +265,7 @@
         card.className = "card dataset-card";
         card.id = `dataset-${ds.id}`;
 
-        const isLive = ds.source === "api";
+        const isLive = ds.source === "api" || ds.badge === "Real data";
         const badgeClass = isLive ? "live-badge" : "mock-badge";
         const badgeText = isLive ? (ds.badge || "Recorded data") : (ds.badge || "Mock data");
 
